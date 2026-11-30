@@ -1,29 +1,38 @@
 <?php
+// أربط الصفحة بملف الاتصال بقاعدة البيانات
 include 'db.php';
+// أبدأ الجلسة عشان أقدر أحفظ بيانات المستخدم وهو مسجل دخول
 session_start();
-
+// متغير أخلي فيه رسالة الخطأ لو البيانات غلط
 $error = "";
 
+// أتأكد إن المستخدم أرسل نموذج تسجيل الدخول
 if (isset($_POST['username'])) {
+    // آخذ اسم المستخدم وكلمة المرور من الفورم
     $username = $_POST['username'];
     $password = $_POST['password'];
-
+    // أبحث في جدول users عن مستخدم بنفس الاسم وكلمة المرور
     $sql = "SELECT * FROM users WHERE username = '$username' AND password = '$password'";
     $result = mysqli_query($conn, $sql);
-
-    
-    if ($result && mysqli_num_rows($result) > 0) {
-        $_SESSION['username'] = $username;
-
-        // إذا تم تفعيل خيار "تذكرني"، يتم حفظ الكوكي لمدة 7 أيام مع خصائص الأمان
-        if (isset($_POST['remember'])) {
-            setcookie("users", $username, time() + (86400 * 7), "/", "", false, true);
+    // أتأكد أول إن الاستعلام رجّع نتيجة صحيحة
+    if ($result) {
+        // أحسب عدد الصفوف اللي رجعت من قاعدة البيانات
+        $rows_count = mysqli_num_rows($result);
+        // إذا لقيت صف واحد مطابق، أسجّل دخوله
+        if ($rows_count == 1) {
+            // أحفظ اسم المستخدم في الجلسة
+            $_SESSION['username'] = $username;
+            // إذا المستخدم اختار "تذكرني"، أحفظ كوكي باسم المستخدم لمدة أسبوع
+            if (isset($_POST['remember'])) {
+                setcookie("saved_username", $username, time() + 604800);
+            }
+            // أحوّل المستخدم للصفحة الرئيسية وأوقف تنفيذ باقي الكود
+            header("Location: index.php");
+            exit();
+        } else {
+            // لو الاسم أو كلمة المرور غلط أطلع رسالة خطأ
+            $error = "اسم المستخدم أو كلمة المرور غير صحيحة.";
         }
-
-        header("Location: index.php");
-        exit();
-    } else {
-        $error = "اسم المستخدم أو كلمة المرور غير صحيحة.";
     }
 }
 ?>
@@ -100,7 +109,6 @@ if (isset($_POST['username'])) {
             background-color: #fff;
         }
 
-        /* تنسيق خيار تذكرني ليكون منسقاً مع تصميمك */
         .remember-me {
             display: flex;
             align-items: center;
@@ -164,12 +172,14 @@ if (isset($_POST['username'])) {
     <div class="form-container">
         <h2>تسجيل الدخول</h2>
         
-       <?php 
-        if ($error != "") { 
-            echo "<div class='error'>" . $error . "</div>"; 
-        } 
+        <?php
+        // أطبع رسالة الخطأ هنا إذا فيه خطأ في الدخول
+        if ($error) {
+            echo "<div class='error'>" . $error . "</div>";
+        }
         ?>
         
+        <!-- نموذج تسجيل الدخول -->
         <form method="POST" action="">
             <div class="mb-3">
                 <label class="form-label fw-bold mb-2">اسم المستخدم</label>
@@ -181,7 +191,7 @@ if (isset($_POST['username'])) {
                 <input type="password" name="password" placeholder="أدخل كلمة المرور" required>
             </div>
 
-            <!-- خيار تذكرني المطلوب -->
+            <!-- خيار تذكرني -->
             <div class="remember-me">
                 <input type="checkbox" name="remember" id="remember">
                 <label for="remember">تذكرني لمدة 7 أيام</label>

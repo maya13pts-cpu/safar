@@ -262,13 +262,17 @@ include 'db.php';
     
     <div class="hero-btns">
         <a href="sefer.php" class="btn-main-action">تصفح الرحلات والخدمات</a>
-      <?php 
-      if (!isset($_SESSION['username'])) { 
-      ?>
-          <a href="register.php" class="btn-sec-action">انضم إلينا الآن</a>
-      <?php 
-      } 
-      ?>
+    <?php
+// أتأكد أول هل المستخدم مسجل دخول ولا لا
+if (isset($_SESSION['username'])) {
+    // إذا مسجل دخول ما أظهر الزر
+} else {
+?>
+    <!-- إذا مو مسجل دخول أظهر زر التسجيل -->
+    <a href="register.php" class="btn-sec-action">انضم إلينا الآن</a>
+<?php
+}
+?>
     </div>
 </div>
 

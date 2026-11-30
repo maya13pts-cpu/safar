@@ -3,14 +3,12 @@
 session_start();
 include("db.php"); 
 include("tours_data.php");
-
 // استقبال رقم الرحلة المرسل من الرابط
 if (isset($_GET['id'])) {
     $trip_id = $_GET['id'];
 } else {
     $trip_id = 1;
 }
-
 // نبحث عن الرحلة في المصفوفة (نفس مصفوفة صفحة الرحلات)
 $found = false;
 foreach ($tours as $tour) {
@@ -24,7 +22,6 @@ foreach ($tours as $tour) {
         $duration = $tour['duration'];
     }
 }
-
 // إذا الرحلة غير موجودة نرجع لصفحة الرحلات
 if ($found == false) {
     header("Location: sefer.php");

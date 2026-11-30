@@ -1,20 +1,29 @@
 <?php
+// أربط الصفحة بملف الاتصال بقاعدة البيانات
 include 'db.php';
-$message = ""; 
+
+// متغير أخلي فيه رسالة الخطأ لو صار شيء
+$message = "";
+
+// أتأكد إن الفورم انرسل بالضغط على زر التسجيل
 if (isset($_POST['username'])) {
+    // آخذ البيانات من الحقول وأخزنها في متغيرات
     $full_name = $_POST['full_name'];
     $username  = $_POST['username'];
     $email     = $_POST['email'];
     $password  = $_POST['password'];
     $phone     = $_POST['phone'];
 
-    $sql = "INSERT INTO users (full_name, username, email, password, phone) VALUES ('$full_name', '$username', '$email', '$password', '$phone')";
-    
+    // جملة الإضافة لجدول users في قاعدة البيانات
+    $sql = "INSERT INTO users (full_name, username, email, password, phone)
+            VALUES ('$full_name', '$username', '$email', '$password', '$phone')";
+
+    // أنفذ الاستعلام؛ لو نجح أحول لصفحة الدخول، ولو فيه خطأ أطلع الرسالة
     if (mysqli_query($conn, $sql)) {
         header("Location: login.php");
         exit();
     } else {
-        $message = "خطأ في التسجيل: " . mysqli_error($conn); 
+        $message = "خطأ في التسجيل: " . mysqli_error($conn);
     }
 }
 ?>
@@ -151,12 +160,14 @@ if (isset($_POST['username'])) {
     <div class="form-container">
         <h2>إنشاء حساب جديد</h2>
         
-        <?php 
-        if ($message != "") { 
-            echo "<div class='error'>" . $message . "</div>"; 
-        } 
+        <?php
+        // أطبع رسالة الخطأ هنا إذا فيه رسالة
+        if ($message) {
+            echo "<div class='error'>" . $message . "</div>";
+        }
         ?>
         
+        <!-- نموذج إدخال بيانات الحساب الجديد -->
         <form method="POST" action="">
             <div>
                 <label>الاسم الكامل</label>

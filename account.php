@@ -1,38 +1,111 @@
 <?php
 include 'db.php';
 session_start();
-
-// التحقق من تسجيل الدخول (إذا لم يكن مسجلاً، يحول لصفحة تسجيل الدخول)
-if (!isset($_SESSION['username'])) {
+// التحقق من تسجيل الدخول بدون علامة !
+$current_username = "";
+if (isset($_SESSION['username'])) {
+    $current_username = $_SESSION['username'];
+}
+if ($current_username == "") {
     header("Location: login.php");
     exit();
 }
-
-$current_username = $_SESSION['username'];
 $success_message = "";
 $error_message = "";
-
+// جلب بيانات المستخدم الحالية
+$sql = "SELECT * FROM users WHERE username='$current_username'";
+$result = mysqli_query($conn, $sql);
+$user = mysqli_fetch_array($result);
+$user_id = $user['id'];
 if (isset($_POST['update_profile'])) {
     $new_fullname = $_POST['full_name'];
     $new_username = $_POST['username'];
-    $new_email = $_POST['email'];
-    $new_phone = $_POST['phone'];
-    
-    // تحديث البيانات في قاعدة البيانات
-    $update_sql = "UPDATE users SET full_name='$new_fullname', username='$new_username', email='$new_email', phone='$new_phone' WHERE username='$current_username'";
-    $update_res = mysqli_query($conn, $update_sql);
-
-    if ($update_res) {
-        $_SESSION['username'] = $new_username; // تحديث الجلسة باسم المستخدم الجديد
-        $current_username = $new_username;
-        $success_message = "تم تحديث البيانات بنجاح!";
-    } else {
-        $error_message = "خطأ في التحديث: " . mysqli_error($conn);
+    $new_email    = $_POST['email'];
+    $new_phone    = $_POST['phone'];
+    $current_pass = $_POST['current_password'];
+    $new_pass     = $_POST['new_password'];
+    $confirm_pass = $_POST['confirm_password'];
+    $can_save = true;
+    // 1. التحقق من عدم تكرار اسم المستخدم عند حساب آخر
+    if ($can_save == true) {
+        $check_user_sql = "SELECT * FROM users WHERE username='$new_username'";
+        $check_user_res = mysqli_query($conn, $check_user_sql);
+        if (mysqli_num_rows($check_user_res) > 0) {
+            $row_user = mysqli_fetch_array($check_user_res);
+            if ($row_user['id'] == $user_id) {
+                // هذا نفس اسم المستخدم الحالي لصاحب الحساب
+            } else {
+                $error_message = "اسم المستخدم مستخدم مسبقاً، يرجى اختيار اسم آخر.";
+                $can_save = false;}}}
+    // 2. التحقق من عدم تكرار البريد الإلكتروني عند حساب آخر
+    if ($can_save == true) {
+        $check_email_sql = "SELECT * FROM users WHERE email='$new_email'";
+        $check_email_res = mysqli_query($conn, $check_email_sql);
+        if (mysqli_num_rows($check_email_res) > 0) {
+            $row_email = mysqli_fetch_array($check_email_res);
+            if ($row_email['id'] == $user_id) {
+                // هذا نفس البريد الإلكتروني الحالي لصاحب الحساب
+            } else {
+                $error_message = "البريد الإلكتروني مستخدم مسبقاً، يرجى اختيار بريد آخر.";
+                $can_save = false;
+            }
+        }
     }
-}
-// معالجة طلب حذف الحساب (تم تصحيح اسم الجدول إلى users ليتطابق مع قاعدة البيانات)
-elseif (isset($_POST['delete_account'])) {
-    $delete_sql = "DELETE FROM users WHERE username='$current_username'";
+    // 3. التحقق من كلمة المرور وتحديثها كنص واضح في قاعدة البيانات
+    $password_sql_part = "";
+    if ($can_save == true) {
+        $has_pass_input = false;
+        if ($current_pass == "") {
+            // فاضية
+        } else {
+            $has_pass_input = true;
+        }
+        if ($new_pass == "") {
+            // فاضية
+        } else {
+            $has_pass_input = true;
+        }
+        if ($confirm_pass == "") {
+            // فاضية
+        } else {
+                $has_pass_input = true;}
+        if ($has_pass_input == true) {
+            if ($current_pass == "") {
+                $error_message = "يرجى إدخال كلمة المرور الحالية.";
+                $can_save = false;}
+            if ($can_save == true) {
+                if ($current_pass == $user['password']) {
+                    // كلمة المرور الحالية صحيحة
+                } else {
+                    $error_message = "كلمة المرور الحالية غير صحيحة.";
+                    $can_save = false;}}
+            if ($can_save == true) {
+                if ($new_pass == "") {
+                    $error_message = "يرجى إدخال كلمة المرور الجديدة وتأكيدها.";
+                    $can_save = false;
+                } else {
+                    if ($confirm_pass == "") {
+                        $error_message = "يرجى إدخال كلمة المرور الجديدة وتأكيدها.";
+                        $can_save = false;}}}
+            if ($can_save == true) {
+                if ($new_pass == $confirm_pass) {
+                    $password_sql_part = ", password='$new_pass'";
+                } else {
+                    $error_message = "كلمة المرور الجديدة وتأكيدها غير متطابقين.";
+                    $can_save = false; }}}}
+    // 4. حفظ التعديلات في قاعدة البيانات
+    if ($can_save == true) {
+        $update_sql = "UPDATE users SET full_name='$new_fullname', username='$new_username', email='$new_email', phone='$new_phone'$password_sql_part WHERE id='$user_id'";
+        $update_res = mysqli_query($conn, $update_sql);
+        if ($update_res) {
+            $_SESSION['username'] = $new_username;
+            $current_username = $new_username;
+            $success_message = "تم تحديث البيانات بنجاح!";
+        } else {
+            $error_message = "خطأ في التحديث: " . mysqli_error($conn);}}}
+// معالجة طلب حذف الحساب
+if (isset($_POST['delete_account'])) {
+    $delete_sql = "DELETE FROM users WHERE id='$user_id'";
     $delete_res = mysqli_query($conn, $delete_sql);
 
     if ($delete_res) {
@@ -40,16 +113,12 @@ elseif (isset($_POST['delete_account'])) {
         header("Location: register.php");
         exit();
     } else {
-        $error_message = "فشل حذف الحساب.";
-    }
-} 
-
-// جلب بيانات المستخدم الحالية لعرضها في الصفحة (تم توحيد اسم المتغير إلى $user)
-$sql = "SELECT * FROM users WHERE username='$current_username'";
+        $error_message = "فشل حذف الحساب.";}}
+// جلب بيانات المستخدم الحالية لعرضها في الصفحة
+$sql = "SELECT * FROM users WHERE id='$user_id'";
 $result = mysqli_query($conn, $sql);
 $user = mysqli_fetch_array($result);
 ?>
-
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -104,12 +173,31 @@ $user = mysqli_fetch_array($result);
             font-size: 26px;
         }
 
+        .pass-box {
+            background-color: #FAF8F5;
+            border: 1px solid #E0D6C8;
+            border-radius: 14px;
+            padding: 16px 18px;
+            margin-top: 18px;
+        }
+
+        .pass-title {
+            font-weight: 700;
+            font-size: 14px;
+            color: var(--primary-brown);
+            margin-bottom: 8px;
+        }
+
         label { 
             display: block; 
-            margin-top: 15px; 
+            margin-top: 14px; 
             font-weight: 700; 
             color: var(--primary-brown); 
             font-size: 14px;
+        }
+
+        .pass-box label:first-of-type {
+            margin-top: 4px;
         }
 
         input { 
@@ -125,6 +213,10 @@ $user = mysqli_fetch_array($result);
             transition: all 0.3s ease;
         }
 
+        .pass-box input {
+            background-color: #fff;
+        }
+
         input:focus {
             border-color: var(--accent-gold);
             outline: none;
@@ -132,7 +224,39 @@ $user = mysqli_fetch_array($result);
             background-color: #fff;
         }
 
-        button { 
+        .pass-field {
+            position: relative;
+        }
+
+        .pass-field input {
+            padding-left: 42px;
+        }
+
+        .eye-btn {
+            position: absolute;
+            left: 12px;
+            top: 50%;
+            transform: translateY(calc(-50% + 4px));
+            background: none;
+            border: none;
+            width: auto;
+            padding: 4px;
+            margin: 0;
+            color: #7a6659;
+            cursor: pointer;
+            font-size: 16px;
+            box-shadow: none;
+        }
+
+        .eye-btn:hover {
+            color: var(--accent-gold);
+            background: none;
+            transform: translateY(calc(-50% + 4px));
+            box-shadow: none;
+        }
+
+        button.main-btn,
+        button.delete-btn { 
             background-color: var(--accent-gold); 
             color: white; 
             border: none; 
@@ -142,12 +266,12 @@ $user = mysqli_fetch_array($result);
             font-size: 16px; 
             font-weight: 700;
             cursor: pointer; 
-            margin-top: 20px; 
+            margin-top: 22px; 
             font-family: 'Tajawal', sans-serif;
             transition: all 0.3s ease;
         }
 
-        button:hover { 
+        button.main-btn:hover { 
             background-color: var(--gold-hover); 
             transform: translateY(-2px);
             box-shadow: 0 5px 15px rgba(197, 160, 89, 0.3);
@@ -209,29 +333,50 @@ $user = mysqli_fetch_array($result);
 
     <div class="container">
         <h2>إدارة الحساب الشخصي</h2>
-        <?php 
-        if ($success_message != "") { 
-            echo "<div class='success'>" . $success_message . "</div>"; 
-        } 
-        if ($error_message != "") { 
-            echo "<div class='error'>" . $error_message . "</div>"; 
-        } 
-        ?> 
+        <?php
+// أطبع رسالة النجاح هنا إذا تمت العملية بنجاح
+if ($success_message) {
+    echo "<div class='success'>" . $success_message . "</div>";
+}
+
+// أطبع رسالة الخطأ هنا إذا صارت مشكلة
+if ($error_message) {
+    echo "<div class='error'>" . $error_message . "</div>";
+}
+?>
         
         <form method="POST" action="">
             <label>الاسم الكامل:</label>
-            <input type="text" name="full_name" value="<?php echo isset($user['full_name']) ? $user['full_name'] : ''; ?>" required>
+            <input type="text" name="full_name" value="<?php if (isset($user['full_name'])) { echo $user['full_name']; } ?>" required>
 
             <label>اسم المستخدم:</label>
-            <input type="text" name="username" value="<?php echo isset($user['username']) ? $user['username'] : ''; ?>" required>
+            <input type="text" name="username" value="<?php if (isset($user['username'])) { echo $user['username']; } ?>" required>
 
             <label>البريد الإلكتروني:</label>
-            <input type="email" name="email" value="<?php echo isset($user['email']) ? $user['email'] : ''; ?>" required>
+            <input type="email" name="email" value="<?php if (isset($user['email'])) { echo $user['email']; } ?>" required>
 
             <label>رقم الجوال:</label>
-            <input type="text" name="phone" value="<?php echo isset($user['phone']) ? $user['phone'] : ''; ?>">
+            <input type="text" name="phone" value="<?php if (isset($user['phone'])) { echo $user['phone']; } ?>">
 
-            <button type="submit" name="update_profile">تحديث البيانات</button>
+            <div class="pass-box">
+                <div class="pass-title">تغيير كلمة المرور</div>
+
+                <label>كلمة المرور الحالية:</label>
+                <div class="pass-field">
+                    <input type="password" id="current_password" name="current_password" placeholder="أدخلي كلمة المرور الحالية">
+                    <button type="button" class="eye-btn" onclick="togglePass('current_password', this)">
+                        <i class="fa-solid fa-eye"></i>
+                    </button>
+                </div>
+
+                <label>كلمة المرور الجديدة:</label>
+                <input type="password" name="new_password" placeholder="أدخلي كلمة المرور الجديدة">
+
+                <label>تأكيد كلمة المرور الجديدة:</label>
+                <input type="password" name="confirm_password" placeholder="أعيدي كتابة كلمة المرور الجديدة">
+            </div>
+
+            <button type="submit" name="update_profile" class="main-btn">حفظ التعديلات</button>
         </form>
 
         <form method="POST" action="" onsubmit="return confirm('هل أنت متأكد من رغبتك في حذف الحساب؟');">
@@ -243,6 +388,23 @@ $user = mysqli_fetch_array($result);
             <a href="logout.php">تسجيل الخروج</a>
         </div>
     </div>
+
+    <script>
+        function togglePass(inputId, btn) {
+            const input = document.getElementById(inputId);
+            const icon = btn.querySelector('i');
+
+            if (input.type == "password") {
+                input.type = "text";
+                icon.classList.remove("fa-eye");
+                icon.classList.add("fa-eye-slash");
+            } else {
+                input.type = "password";
+                icon.classList.remove("fa-eye-slash");
+                icon.classList.add("fa-eye");
+            }
+        }
+    </script>
 
 </body>
 </html>

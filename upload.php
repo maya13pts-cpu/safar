@@ -2,27 +2,25 @@
 // بدء جلسة العمل للتحقق من أن المستخدم مسجل دخول
 session_start();
 include 'db.php';
-
-// منع فتح الصفحة إلا لمن سجل دخوله
-if (!isset($_SESSION['username'])) {
+// أتأكد أول هل المستخدم مسجل دخول ولا لا
+if (isset($_SESSION['username'])) {
+    // مسجل دخول، أخليه يكمل في الصفحة عادي
+} else {
+    // مو مسجل دخول، أحوّله على صفحة تسجيل الدخول
     header("Location: login.php");
+    exit();
 }
-
 $message = "";
-
 // التحقق من النقر على زر رفع الملف
 if (isset($_POST['submitfile'])) {
-    
-    // استقبال معلومات الملف باستخدام مصفوفة $_FILES (حسب المحاضرة)
+    // استقبال معلومات الملف باستخدام مصفوفة $_FILES 
     $path = $_FILES['fileupload']['tmp_name']; // المسار المؤقت للملف على الخادم
     $name = $_FILES['fileupload']['name'];     // اسم الملف الأصلي
     $size = $_FILES['fileupload']['size'];     // حجم الملف
     $type = $_FILES['fileupload']['type'];     // نوع الملف
-    
     // تحديد مجلد الوجهة لحفظ الملفات بداخله
     $dir_name = "upload/";
-    
-    // دالة رفع ونقل الملف إلى مجلد الوجهة على الخادم (حسب المحاضرة)
+    // دالة رفع ونقل الملف إلى مجلد الوجهة على الخادم 
     if (move_uploaded_file($path, $dir_name . $name)) {
         $message = "تم رفع الملف بنجاح: " . $name;
     } else {

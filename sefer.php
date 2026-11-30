@@ -2,7 +2,7 @@
 session_start();
 include 'db.php';
 
-// التحقق من اسم المستخدم بالطريقة البسيطة
+// أتأكد إذا فيه اسم مستخدم محفوظ في الجلسة أو أخليه فاضي
 $current_username = "";
 if (isset($_SESSION['username'])) {
     $current_username = $_SESSION['username'];
@@ -15,22 +15,21 @@ include 'tours_data.php';
 <html lang="ar" dir="rtl">
 <head>
     <meta charset="UTF-8">
-    <title>الرحلات والخدمات - سَفَر</title>
+    <title>الرحلات والخدمات - سَفَر | SAFAR</title>
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
         :root {
-            --bg-beige: #f7f4ef;          
-            --primary-accent: #a3704c;    
-            --dark-brown: #3C2A21;        
-            --btn-beige: #a58f70;
-            --accent-gold: #C5A059;
+            --primary-accent: #ba9275;    
+            --dark-brown: #b59782;        
+            --btn-beige: #a58f70; 
         }
 
         body {
             font-family: 'Cairo', sans-serif;
             margin: 0;
-            background: linear-gradient(rgba(0, 0, 0, 0.45), rgba(0, 0, 0, 0.8)), url('tt.jpeg') no-repeat center center fixed;
+            padding: 0;
+            background: linear-gradient(rgba(0, 0, 0, 0.4), rgba(0, 0, 0, 0.6)), url('tt.jpeg') no-repeat center center fixed;
             background-size: cover;
             color: #fff;
             min-height: 100vh;
@@ -38,12 +37,11 @@ include 'tours_data.php';
 
         header {
             background-color: rgba(242, 233, 220, 0.95);
-            backdrop-filter: blur(8px);
             padding: 15px 40px;
             display: flex;
             justify-content: space-between;
             align-items: center;
-            border-bottom: 1px solid #e6d7c3;
+            border-bottom: 1px solid #d6c4a9;
         }
 
         .logo-area {
@@ -53,8 +51,8 @@ include 'tours_data.php';
         }
 
         .logo-img {
-            width: 60px;
-            height: 60px;
+            width: 45px;
+            height: 45px;
             border-radius: 50%;
             object-fit: cover;
         }
@@ -65,36 +63,41 @@ include 'tours_data.php';
             color: var(--dark-brown);
         }
 
-        header nav a {
+        nav {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        nav a {
             color: var(--dark-brown);
             text-decoration: none;
-            margin-left: 20px;
             font-weight: 700;
             font-size: 15px;
-            padding: 8px 16px;
+            padding: 8px 18px;
             border-radius: 20px;
             transition: all 0.3s;
         }
 
-        header nav a.btn-nav-auth {
+        nav a.btn-nav-auth {
             background-color: var(--btn-beige);
             color: #fff;
         }
 
-        header nav a:hover {
-            opacity: 0.8;
+        nav a:hover {
+            opacity: 0.85;
         }
 
         .container {
             max-width: 850px;
-            margin: 40px auto;
+            margin: 35px auto;
             padding: 0 20px;
         }
 
         h1 {
             text-align: center;
-            color: #fff;
-            font-size: 30px;
+            color: #ffffff;
+            font-size: 32px;
             font-weight: 800;
             margin-bottom: 8px;
             text-shadow: 0 2px 4px rgba(0,0,0,0.5);
@@ -102,26 +105,26 @@ include 'tours_data.php';
 
         .subtitle {
             text-align: center;
-            color: #e0d6c8;
-            margin-bottom: 35px;
-            font-size: 16px;
+            color: #f0e6dc;
+            margin-bottom: 30px;
+            font-size: 15px;
             font-weight: 600;
+            text-shadow: 0 1px 3px rgba(0,0,0,0.5);
         }
 
         .tour-card {
             background: rgba(255, 255, 255, 0.95);
-            backdrop-filter: blur(10px);
-            border-radius: 20px;
-            padding: 28px;
-            margin-bottom: 25px;
-            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
-            border-right: 6px solid var(--accent-gold);
-            color: var(--dark-brown);
+            border-radius: 16px;
+            padding: 24px;
+            margin-bottom: 18px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+            border-right: 6px solid var(--primary-accent);
+            color: #333;
         }
 
         .tour-title {
             color: var(--dark-brown);
-            font-size: 22px;
+            font-size: 21px;
             font-weight: 800;
             margin-top: 0;
             margin-bottom: 6px;
@@ -136,18 +139,18 @@ include 'tours_data.php';
 
         .desc {
             font-size: 14px;
-            color: #555;
+            color: #665548;
             line-height: 1.7;
-            margin-bottom: 18px;
+            margin-bottom: 16px;
         }
 
         .meta-box {
-            background: #faf6f0;
+            background: #f7f3ee;
             padding: 12px 18px;
             border-radius: 12px;
-            margin-bottom: 20px;
+            margin-bottom: 18px;
             font-size: 13px;
-            color: var(--dark-brown);
+            color: #665548;
             display: flex;
             justify-content: space-between;
             flex-wrap: wrap;
@@ -159,12 +162,14 @@ include 'tours_data.php';
             display: flex;
             justify-content: space-between;
             align-items: center;
-            border-top: 1px solid #eee;
-            padding-top: 16px;
+            border-top: 1px solid #e6d7c3;
+            padding-top: 15px;
+            flex-wrap: wrap;
+            gap: 10px;
         }
 
         .price-tag {
-            font-size: 22px;
+            font-size: 21px;
             font-weight: 800;
             color: var(--primary-accent);
         }
@@ -173,13 +178,14 @@ include 'tours_data.php';
             display: flex;
             gap: 10px;
             align-items: center;
+            flex-wrap: wrap;
         }
 
         .btn-experience {
-            background-color: #FAF8F5;
+            background-color: #f7f3ee;
             color: var(--dark-brown);
-            border: 1px solid var(--accent-gold);
-            padding: 10px 20px;
+            border: 1px solid var(--primary-accent);
+            padding: 9px 20px;
             border-radius: 25px;
             font-weight: 700;
             cursor: pointer;
@@ -191,12 +197,12 @@ include 'tours_data.php';
         }
 
         .btn-experience:hover {
-            background-color: var(--accent-gold);
+            background-color: var(--primary-accent);
             color: #fff;
         }
 
         .btn-book {
-            background-color: var(--accent-gold);
+            background-color: var(--primary-accent);
             color: white;
             border: none;
             padding: 10px 24px;
@@ -205,11 +211,13 @@ include 'tours_data.php';
             font-weight: 700;
             text-decoration: none;
             transition: all 0.3s;
-            font-size: 15px;
+            font-size: 14px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.25);
         }
 
         .btn-book:hover {
-            background-color: #A6823C;
+            background-color: var(--dark-brown);
+            transform: translateY(-2px);
         }
 
         .modal-overlay {
@@ -218,8 +226,7 @@ include 'tours_data.php';
             left: 0;
             width: 100%;
             height: 100%;
-            background: rgba(60, 42, 33, 0.85);
-            backdrop-filter: blur(8px);
+            background: rgba(0, 0, 0, 0.75);
             display: flex;
             align-items: center;
             justify-content: center;
@@ -227,16 +234,16 @@ include 'tours_data.php';
         }
 
         .modal-content {
-            background: #fff;
-            padding: 30px;
-            border-radius: 20px;
+            background: rgba(255, 255, 255, 0.98);
+            padding: 28px;
+            border-radius: 16px;
             width: 90%;
             max-width: 650px;
             text-align: center;
-            box-shadow: 0 20px 40px rgba(0,0,0,0.3);
-            border: 1px solid rgba(197, 160, 89, 0.4);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+            border-right: 6px solid var(--primary-accent);
             position: relative;
-            color: var(--dark-brown);
+            color: #333;
         }
 
         .close-btn {
@@ -251,7 +258,7 @@ include 'tours_data.php';
         }
 
         .close-btn:hover {
-            color: var(--accent-gold);
+            color: var(--primary-accent);
         }
 
         .video-container {
@@ -273,18 +280,19 @@ include 'tours_data.php';
 
         .btn-gold-modal {
             display: inline-block;
-            background-color: var(--accent-gold);
+            background-color: var(--primary-accent);
             color: #fff;
-            padding: 12px 30px;
+            padding: 10px 28px;
             border-radius: 25px;
             text-decoration: none;
             font-weight: 700;
             font-family: 'Cairo', sans-serif;
-            transition: 0.3s;
+            transition: all 0.3s;
         }
 
         .btn-gold-modal:hover {
-            background-color: #A6823C;
+            background-color: var(--dark-brown);
+            transform: translateY(-2px);
         }
     </style>
 </head>
@@ -292,17 +300,20 @@ include 'tours_data.php';
 
     <header>
         <div class="logo-area">
-            <img src="1000048940.jpg" alt="شعار سَفَر" class="logo-img" onerror="this.style.display='none';">
+            <img src="ww.JPEG" alt="شعار سفر" class="logo-img" onerror="this.style.display='none';">
             <div class="logo-text">سَفَر | SAFAR</div>
         </div>
         <nav>
             <a href="index.php">الرئيسية</a>
             <a href="sefer.php">الرحلات والخدمات</a>
             <?php
-            if ($current_username != "") {
+            // أظهر روابط الحساب إذا كان مسجل دخول، وإلا أظهر الدخول والتسجيل
+            if ($current_username) {
+                echo '<a href="upload.php">شاركنا رأيك</a>';
                 echo '<a href="account.php" class="btn-nav-auth">حسابي</a>';
                 echo '<a href="logout.php">تسجيل الخروج</a>';
             } else {
+                echo '<a href="register.php">إنشاء حساب</a>';
                 echo '<a href="login.php" class="btn-nav-auth">تسجيل الدخول</a>';
             }
             ?>
@@ -313,7 +324,10 @@ include 'tours_data.php';
         <h1>استكشف وجهات وتجارب سَفَر</h1>
         <div class="subtitle">اختر جولتك السياحية التراثية المفضلة واستعرض التفاصيل الدقيقة لكل رحلة</div>
 
-        <?php foreach($tours as $tour) { ?>
+        <?php
+        // ألف على كل رحلة وأعرض بطاقتها لحالها
+        foreach ($tours as $tour) {
+        ?>
             <div class="tour-card">
                 <div class="tour-title"><?php echo $tour['title']; ?></div>
                 <div class="location">📍 الموقع: <?php echo $tour['location']; ?></div>
@@ -328,26 +342,35 @@ include 'tours_data.php';
                     <div class="price-tag"><?php echo $tour['price']; ?> ر.س</div>
                     
                     <div class="actions-group">
-                        <?php 
-                        // التحقق بطريقة بسيطة بدون !empty
-                        if ($tour['video'] != "") { 
+                        <?php
+                        // أظهر زر الفيديو فقط إذا كانت الرحلة فيها فيديو مضاف
+                        if ($tour['video']) {
                         ?>
                             <button class="btn-experience" onclick="openVideoModal('<?php echo $tour['video']; ?>', '<?php echo $tour['title']; ?>', <?php echo $tour['id']; ?>)">
                                 <i class="fa-solid fa-play"></i> عيش التجربة
                             </button>
-                        <?php 
-                        } 
+                        <?php
+                        }
                         ?>
 
-                        <?php if ($current_username != "") { ?>
+                        <?php
+                        // أوديه لصفحة الحجز إذا مسجل دخول، وإلا أوديه لتسجيل الدخول
+                        if ($current_username) {
+                        ?>
                             <a href="booking.php?id=<?php echo $tour['id']; ?>" class="btn-book">حجز التجربة</a>
-                        <?php } else { ?>
+                        <?php
+                        } else {
+                        ?>
                             <a href="login.php" class="btn-book" onclick="alert('يرجى تسجيل الدخول أولاً لإتمام الحجز.');">حجز التجربة</a>
-                        <?php } ?>
+                        <?php
+                        }
+                        ?>
                     </div>
                 </div>
             </div>
-        <?php } ?>
+        <?php
+        }
+        ?>
     </div>
 
     <!-- نافذة المودل لعرض الفيديوهات -->
@@ -368,8 +391,7 @@ include 'tours_data.php';
     </div>
 
     <script>
-        // نعرف متغير جافاسكريبت يحدد هل المستخدم مسجل دخول ولا لا
-        const isLoggedIn = <?php echo ($current_username != "") ? "true" : "false"; ?>;
+        const isLoggedIn = <?php echo ($current_username) ? "true" : "false"; ?>;
 
         function openVideoModal(videoFile, tourTitle, tourId) {
             const videoElement = document.getElementById('localExperienceVideo');
@@ -379,7 +401,6 @@ include 'tours_data.php';
 
             document.getElementById('modalTitle').innerText = tourTitle;
             
-           
             if (isLoggedIn) {
                 document.getElementById('modalBookingBtn').href = 'booking.php?id=' + tourId;
             } else {
