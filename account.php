@@ -1,7 +1,8 @@
 <?php
+// أربط الصفحة بقاعدة البيانات وأبدأ الجلسة
 include 'db.php';
 session_start();
-// التحقق من تسجيل الدخول بدون علامة !
+// أتأكد إن المستخدم مسجل دخول، وإلا أحوّله لصفحة الدخول
 $current_username = "";
 if (isset($_SESSION['username'])) {
     $current_username = $_SESSION['username'];
@@ -12,11 +13,12 @@ if ($current_username == "") {
 }
 $success_message = "";
 $error_message = "";
-// جلب بيانات المستخدم الحالية
+// أجيب بيانات المستخدم الحالية
 $sql = "SELECT * FROM users WHERE username='$current_username'";
 $result = mysqli_query($conn, $sql);
 $user = mysqli_fetch_array($result);
 $user_id = $user['id'];
+// لما يضغط المستخدم حفظ التعديلات
 if (isset($_POST['update_profile'])) {
     $new_fullname = $_POST['full_name'];
     $new_username = $_POST['username'];
@@ -25,75 +27,53 @@ if (isset($_POST['update_profile'])) {
     $current_pass = $_POST['current_password'];
     $new_pass     = $_POST['new_password'];
     $confirm_pass = $_POST['confirm_password'];
-    $can_save = true;
-    // 1. التحقق من عدم تكرار اسم المستخدم عند حساب آخر
+    $can_save     = true;
+    // أتأكد إن اسم المستخدم مو مستخدم عند شخص ثاني
     if ($can_save == true) {
         $check_user_sql = "SELECT * FROM users WHERE username='$new_username'";
         $check_user_res = mysqli_query($conn, $check_user_sql);
         if (mysqli_num_rows($check_user_res) > 0) {
             $row_user = mysqli_fetch_array($check_user_res);
             if ($row_user['id'] == $user_id) {
-                // هذا نفس اسم المستخدم الحالي لصاحب الحساب
+                // هذا حسابي أنا
             } else {
                 $error_message = "اسم المستخدم مستخدم مسبقاً، يرجى اختيار اسم آخر.";
-                $can_save = false;}}}
-    // 2. التحقق من عدم تكرار البريد الإلكتروني عند حساب آخر
+                $can_save = false;
+            }
+        }
+    }
+    // أتأكد إن البريد الإلكتروني مو مستخدم عند شخص ثاني
     if ($can_save == true) {
         $check_email_sql = "SELECT * FROM users WHERE email='$new_email'";
         $check_email_res = mysqli_query($conn, $check_email_sql);
         if (mysqli_num_rows($check_email_res) > 0) {
             $row_email = mysqli_fetch_array($check_email_res);
             if ($row_email['id'] == $user_id) {
-                // هذا نفس البريد الإلكتروني الحالي لصاحب الحساب
+                // هذا بريدي أنا
             } else {
                 $error_message = "البريد الإلكتروني مستخدم مسبقاً، يرجى اختيار بريد آخر.";
                 $can_save = false;
             }
         }
     }
-    // 3. التحقق من كلمة المرور وتحديثها كنص واضح في قاعدة البيانات
+    // أتحقق من كلمة المرور إذا المستخدم كتب فيها أي شيء
     $password_sql_part = "";
     if ($can_save == true) {
-        $has_pass_input = false;
-        if ($current_pass == "") {
-            // فاضية
-        } else {
-            $has_pass_input = true;
-        }
-        if ($new_pass == "") {
-            // فاضية
-        } else {
-            $has_pass_input = true;
-        }
-        if ($confirm_pass == "") {
-            // فاضية
-        } else {
-                $has_pass_input = true;}
-        if ($has_pass_input == true) {
-            if ($current_pass == "") {
-                $error_message = "يرجى إدخال كلمة المرور الحالية.";
-                $can_save = false;}
-            if ($can_save == true) {
-                if ($current_pass == $user['password']) {
-                    // كلمة المرور الحالية صحيحة
-                } else {
-                    $error_message = "كلمة المرور الحالية غير صحيحة.";
-                    $can_save = false;}}
-            if ($can_save == true) {
-                if ($new_pass == "") {
-                    $error_message = "يرجى إدخال كلمة المرور الجديدة وتأكيدها.";
-                    $can_save = false;
-                } else {
-                    if ($confirm_pass == "") {
-                        $error_message = "يرجى إدخال كلمة المرور الجديدة وتأكيدها.";
-                        $can_save = false;}}}
-            if ($can_save == true) {
+        if ($current_pass || $new_pass || $confirm_pass) {
+            if ($current_pass == $user['password']) {
                 if ($new_pass == $confirm_pass) {
                     $password_sql_part = ", password='$new_pass'";
                 } else {
                     $error_message = "كلمة المرور الجديدة وتأكيدها غير متطابقين.";
-                    $can_save = false; }}}}
-    // 4. حفظ التعديلات في قاعدة البيانات
+                    $can_save = false;
+                }
+            } else {
+                $error_message = "كلمة المرور الحالية غير صحيحة.";
+                $can_save = false;
+            }
+        }
+    }
+    // أحدث البيانات في قاعدة البيانات إذا كل شيء تمام
     if ($can_save == true) {
         $update_sql = "UPDATE users SET full_name='$new_fullname', username='$new_username', email='$new_email', phone='$new_phone'$password_sql_part WHERE id='$user_id'";
         $update_res = mysqli_query($conn, $update_sql);
@@ -102,8 +82,11 @@ if (isset($_POST['update_profile'])) {
             $current_username = $new_username;
             $success_message = "تم تحديث البيانات بنجاح!";
         } else {
-            $error_message = "خطأ في التحديث: " . mysqli_error($conn);}}}
-// معالجة طلب حذف الحساب
+            $error_message = "خطأ في التحديث: " . mysqli_error($conn);
+        }
+    }
+}
+// لما يضغط المستخدم حذف الحساب
 if (isset($_POST['delete_account'])) {
     $delete_sql = "DELETE FROM users WHERE id='$user_id'";
     $delete_res = mysqli_query($conn, $delete_sql);
@@ -113,8 +96,10 @@ if (isset($_POST['delete_account'])) {
         header("Location: register.php");
         exit();
     } else {
-        $error_message = "فشل حذف الحساب.";}}
-// جلب بيانات المستخدم الحالية لعرضها في الصفحة
+        $error_message = "فشل حذف الحساب.";
+    }
+}
+// أجيب البيانات المحدثة عشان تظهر في الفورم
 $sql = "SELECT * FROM users WHERE id='$user_id'";
 $result = mysqli_query($conn, $sql);
 $user = mysqli_fetch_array($result);
@@ -125,10 +110,8 @@ $user = mysqli_fetch_array($result);
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>إدارة الحساب - منصة سَفَر</title>
-    
     <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;900&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-
     <style>
         :root {
             --primary-brown: #3C2A21;
@@ -136,13 +119,12 @@ $user = mysqli_fetch_array($result);
             --gold-hover: #A6823C;
             --cream-bg: #FAF7F2;
         }
-
-        body { 
-            font-family: 'Tajawal', sans-serif; 
+        body {
+            font-family: 'Tajawal', sans-serif;
             background: linear-gradient(rgba(250, 247, 242, 0.9), rgba(245, 239, 230, 0.95)), url('tt.jpeg');
             background-size: cover;
             background-position: center;
-            color: var(--primary-brown); 
+            color: var(--primary-brown);
             min-height: 100vh;
             display: flex;
             align-items: center;
@@ -150,29 +132,26 @@ $user = mysqli_fetch_array($result);
             margin: 0;
             padding: 40px 0;
         }
-
-        .container { 
+        .container {
             background: rgba(255, 255, 255, 0.95);
             backdrop-filter: blur(8px);
-            max-width: 520px; 
+            max-width: 520px;
             width: 100%;
-            margin: 0 auto; 
-            padding: 45px; 
-            border-radius: 20px; 
-            box-shadow: 0 10px 30px rgba(60, 42, 33, 0.08); 
+            margin: 0 auto;
+            padding: 45px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(60, 42, 33, 0.08);
             border: 1px solid rgba(197, 160, 89, 0.3);
             box-sizing: border-box;
-            text-align: right; 
+            text-align: right;
         }
-
-        h2 { 
-            color: var(--primary-brown); 
-            text-align: center; 
+        h2 {
+            color: var(--primary-brown);
+            text-align: center;
             margin-bottom: 30px;
             font-weight: 700;
             font-size: 26px;
         }
-
         .pass-box {
             background-color: #FAF8F5;
             border: 1px solid #E0D6C8;
@@ -180,58 +159,41 @@ $user = mysqli_fetch_array($result);
             padding: 16px 18px;
             margin-top: 18px;
         }
-
         .pass-title {
             font-weight: 700;
             font-size: 14px;
             color: var(--primary-brown);
             margin-bottom: 8px;
         }
-
-        label { 
-            display: block; 
-            margin-top: 14px; 
-            font-weight: 700; 
-            color: var(--primary-brown); 
+        label {
+            display: block;
+            margin-top: 14px;
+            font-weight: 700;
+            color: var(--primary-brown);
             font-size: 14px;
         }
-
-        .pass-box label:first-of-type {
-            margin-top: 4px;
-        }
-
-        input { 
-            width: 100%; 
-            padding: 13px 15px; 
-            margin-top: 8px; 
-            border: 1px solid #E0D6C8; 
-            border-radius: 12px; 
-            box-sizing: border-box; 
+        .pass-box label:first-of-type { margin-top: 4px; }
+        input {
+            width: 100%;
+            padding: 13px 15px;
+            margin-top: 8px;
+            border: 1px solid #E0D6C8;
+            border-radius: 12px;
+            box-sizing: border-box;
             font-family: 'Tajawal', sans-serif;
             font-size: 15px;
             background-color: #FAF8F5;
             transition: all 0.3s ease;
         }
-
-        .pass-box input {
-            background-color: #fff;
-        }
-
+        .pass-box input { background-color: #fff; }
         input:focus {
             border-color: var(--accent-gold);
             outline: none;
             box-shadow: 0 0 0 0.25rem rgba(197, 160, 89, 0.25);
             background-color: #fff;
         }
-
-        .pass-field {
-            position: relative;
-        }
-
-        .pass-field input {
-            padding-left: 42px;
-        }
-
+        .pass-field { position: relative; }
+        .pass-field input { padding-left: 42px; }
         .eye-btn {
             position: absolute;
             left: 12px;
@@ -245,106 +207,72 @@ $user = mysqli_fetch_array($result);
             color: #7a6659;
             cursor: pointer;
             font-size: 16px;
-            box-shadow: none;
         }
-
-        .eye-btn:hover {
-            color: var(--accent-gold);
-            background: none;
-            transform: translateY(calc(-50% + 4px));
-            box-shadow: none;
-        }
-
-        button.main-btn,
-        button.delete-btn { 
-            background-color: var(--accent-gold); 
-            color: white; 
-            border: none; 
-            padding: 14px; 
-            width: 100%; 
-            border-radius: 30px; 
-            font-size: 16px; 
+        button.main-btn, button.delete-btn {
+            background-color: var(--accent-gold);
+            color: white;
+            border: none;
+            padding: 14px;
+            width: 100%;
+            border-radius: 30px;
+            font-size: 16px;
             font-weight: 700;
-            cursor: pointer; 
-            margin-top: 22px; 
+            cursor: pointer;
+            margin-top: 22px;
             font-family: 'Tajawal', sans-serif;
             transition: all 0.3s ease;
         }
-
-        button.main-btn:hover { 
-            background-color: var(--gold-hover); 
+        button.main-btn:hover {
+            background-color: var(--gold-hover);
             transform: translateY(-2px);
-            box-shadow: 0 5px 15px rgba(197, 160, 89, 0.3);
         }
-
-        .delete-btn { 
-            background-color: #d9534f; 
-            margin-top: 10px; 
-            border-radius: 30px;
-        }
-        
-        .delete-btn:hover { 
-            background-color: #c9302c; 
-            box-shadow: 0 5px 15px rgba(217, 83, 79, 0.3);
-        }
-
-        .success { 
-            color: #2b542c; 
-            background: #dff0d8; 
-            padding: 12px; 
-            border-radius: 8px; 
-            margin-bottom: 20px; 
-            text-align: center; 
+        .delete-btn { background-color: #d9534f; margin-top: 10px; }
+        .delete-btn:hover { background-color: #c9302c; }
+        .success {
+            color: #2b542c;
+            background: #dff0d8;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            text-align: center;
             border: 1px solid #d6e9c6;
             font-size: 14px;
         }
-
-        .error { 
-            color: #a94442; 
-            background: #f2dede; 
-            padding: 12px; 
-            border-radius: 8px; 
-            margin-bottom: 20px; 
-            text-align: center; 
+        .error {
+            color: #a94442;
+            background: #f2dede;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            text-align: center;
             border: 1px solid #ebccd1;
             font-size: 14px;
         }
-
-        .nav-links { 
-            text-align: center; 
-            margin-top: 25px; 
-        }
-
-        .nav-links a { 
-            color: var(--accent-gold); 
-            text-decoration: none; 
-            margin: 0 10px; 
+        .nav-links { text-align: center; margin-top: 25px; }
+        .nav-links a {
+            color: var(--accent-gold);
+            text-decoration: none;
+            margin: 0 10px;
             font-weight: 500;
             font-size: 15px;
         }
-
-        .nav-links a:hover { 
-            color: var(--gold-hover);
-            text-decoration: underline; 
-        }
+        .nav-links a:hover { color: var(--gold-hover); text-decoration: underline; }
     </style>
 </head>
 <body>
-
     <div class="container">
         <h2>إدارة الحساب الشخصي</h2>
-        <?php
-// أطبع رسالة النجاح هنا إذا تمت العملية بنجاح
-if ($success_message) {
-    echo "<div class='success'>" . $success_message . "</div>";
-}
 
-// أطبع رسالة الخطأ هنا إذا صارت مشكلة
-if ($error_message) {
-    echo "<div class='error'>" . $error_message . "</div>";
-}
-?>
-        
+        <?php
+        // أطبع رسالة النجاح أو الخطأ إذا وُجدت
+        if ($success_message) {
+            echo "<div class='success'>" . $success_message . "</div>";
+        }
+        if ($error_message) {
+            echo "<div class='error'>" . $error_message . "</div>";
+        }
+        ?>
+
         <form method="POST" action="">
             <label>الاسم الكامل:</label>
             <input type="text" name="full_name" value="<?php if (isset($user['full_name'])) { echo $user['full_name']; } ?>" required>
@@ -384,7 +312,7 @@ if ($error_message) {
         </form>
 
         <div class="nav-links">
-            <a href="index.php">العودة للرئيسية</a> | 
+            <a href="index.php">العودة للرئيسية</a> |
             <a href="logout.php">تسجيل الخروج</a>
         </div>
     </div>
@@ -393,7 +321,6 @@ if ($error_message) {
         function togglePass(inputId, btn) {
             const input = document.getElementById(inputId);
             const icon = btn.querySelector('i');
-
             if (input.type == "password") {
                 input.type = "text";
                 icon.classList.remove("fa-eye");
@@ -405,6 +332,5 @@ if ($error_message) {
             }
         }
     </script>
-
 </body>
 </html>
